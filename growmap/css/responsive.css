@@ -1,0 +1,102 @@
+/*
+  RESPONSIVE
+  ----------
+  Breakpoints only — no new components here, just adjustments to
+  spacing, sizing and layout for smaller screens. Kept in one file
+  so the "does this look right on a phone" question always has one
+  place to check.
+
+  Rough targets:
+    > 900px   desktop / laptop            (default styles elsewhere)
+    641-900px tablet / small laptop
+    <= 640px  phone
+    <= 400px  small phone
+*/
+
+/* ---- safe-area padding for notched phones, applied everywhere ---- */
+#topbar {
+  padding-left: max(var(--space-4), env(safe-area-inset-left));
+  padding-right: max(var(--space-4), env(safe-area-inset-right));
+}
+
+/* ============ TABLET / SMALL LAPTOP (<= 900px) ============ */
+@media (max-width: 900px) {
+  :root {
+    --topbar-h: 52px;
+    --toolbar-h: 46px;
+  }
+  .brand-name { display: none; } /* keep just the ink-mark icon */
+  .topbar-brand { border-right: none; padding-right: 0; }
+  #box-search-input { width: 140px; }
+  .modal-card { width: min(560px, 94vw); }
+}
+
+/* ============ PHONE (<= 640px) ============ */
+@media (max-width: 640px) {
+  :root {
+    --topbar-h: 50px;
+    --toolbar-h: 44px;
+    --filterbar-h: 32px;
+    --fs-lg: 1.2rem;
+    --fs-xl: 1.5rem;
+  }
+
+  #topbar { gap: var(--space-2); padding-left: var(--space-2); padding-right: var(--space-2); overflow-x: auto; }
+  .topbar-right { gap: 4px; flex: 0 0 auto; }
+  #btn-new-project .btn-label { display: none; }
+
+  #workspace-toolbar { gap: var(--space-2); padding: 0 var(--space-2); }
+  .tool-group { padding-right: var(--space-2); }
+  #box-search-input { width: 110px; }
+  .stamp-btn { font-size: 0.66rem; padding: 6px 8px; }
+  .stamp-btn.small { padding: 5px 7px; }
+
+  #filter-bar { padding: 0 var(--space-2); }
+
+  /* modals go near-fullscreen so form fields have room to breathe */
+  .modal-overlay { padding: 0; align-items: flex-end; }
+  .modal-card {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .modal-card-small { width: 100%; }
+
+  /* default box a touch narrower so a couple fit on a small screen at once */
+  .box { width: 180px; }
+
+  #minimap { width: 130px; height: 90px; }
+
+  .board-column { flex: 0 0 84vw; }
+  #view-board { padding: var(--space-2); gap: var(--space-2); }
+
+  .timeline-track { margin-left: 6px; padding-left: var(--space-4); }
+  #view-timeline { padding: var(--space-4) var(--space-2); }
+
+  .slide-card { padding: var(--space-4); min-height: 240px; }
+  .slide-card-title { font-size: var(--fs-lg); }
+
+  /* bigger touch targets for the small controls */
+  .box-collapse-toggle { width: 24px; height: 24px; font-size: 13px; }
+  .box-resize-handle { width: 26px; height: 26px; }
+  .project-tab-delete { width: 20px; height: 20px; font-size: 10px; }
+}
+
+/* ============ SMALL PHONE (<= 400px) ============ */
+@media (max-width: 400px) {
+  .topbar-brand .brand-mark { font-size: 1.1rem; }
+  #btn-new-project { padding: 6px 8px; font-size: 0.62rem; }
+  #box-search-input { width: 84px; }
+  .box { width: 158px; }
+  .field-row { flex-direction: column; gap: var(--space-2); }
+}
+
+/* ============ TOUCH DEVICES (no hover) ============ */
+@media (hover: none) {
+  /* hover-only affordances (project tab lift, resize-handle glow) aren't
+     reachable on touch, so make the resize handle visible without needing
+     to hover or select the box first */
+  .box-resize-handle::before { border-color: transparent transparent var(--ink-soft) transparent; }
+}

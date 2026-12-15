@@ -1,0 +1,77 @@
+/*
+  DESIGN TOKENS
+  -------------
+  Every colour, font and spacing value the app uses lives here.
+  To re-theme the whole app, change values in this file only —
+  nothing else should need to change.
+*/
+
+:root {
+
+  /* ---- paper & ink (base palette) ---- */
+  --paper:        #ECE8DC;   /* main workspace background, unbleached paper */
+  --paper-card:   #F7F4EA;   /* boxes / cards / modals, slightly lighter sheet */
+  --paper-dim:    #DDD8C6;   /* recessed areas, disabled fills */
+  --ink:          #1C1A15;   /* primary text / borders, warm near-black */
+  --ink-soft:     #58523F;   /* secondary text */
+  --ink-faint:    #8B8570;   /* placeholder / faint meta text */
+  --grid-line:    #CFC9B6;   /* faint canvas grid */
+
+  /* ---- accent inks (like two pens on the same page) ---- */
+  --red:          #9C3323;   /* primary accent — stamps, active states, danger */
+  --red-dim:      #C98C7C;
+  --blue:         #2B4A5E;   /* secondary accent — links, info */
+  --blue-dim:     #9DB3BD;
+  --gold:         #A97D20;   /* highlighter accent — starred / attention */
+  --green:        #3F5B34;   /* status: done */
+
+  /* ---- status colours (used as small dots / chips, never large fills) ---- */
+  --status-idea:      var(--ink-soft);
+  --status-active:    var(--blue);
+  --status-done:      var(--green);
+  --status-archived:  var(--ink-faint);
+
+  /* ---- project accent palette (chosen per project) ---- */
+  --proj-red:    #9C3323;
+  --proj-blue:   #2B4A5E;
+  --proj-green:  #3F5B34;
+  --proj-gold:   #A97D20;
+  --proj-plum:   #5B3A55;
+  --proj-teal:   #2A5C55;
+
+  /* ---- typography ---- */
+  --font-display: 'PT Serif', Georgia, serif;
+  --font-ui:      'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:    'IBM Plex Mono', 'Courier New', monospace;
+
+  --fs-xs:   0.72rem;
+  --fs-sm:   0.82rem;
+  --fs-base: 0.95rem;
+  --fs-md:   1.1rem;
+  --fs-lg:   1.4rem;
+  --fs-xl:   1.9rem;
+
+  /* ---- structure ---- */
+  --border-w:     2px;
+  --border-w-lg:  3px;
+  --radius:       2px;      /* brutalist — almost square, never fully rounded */
+  --shadow-off:   4px;      /* hard offset shadow distance, no blur */
+  --shadow-off-lg: 6px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --topbar-h: 56px;
+  --toolbar-h: 48px;
+  --filterbar-h: 36px;
+
+  --z-topbar: 50;
+  --z-toolbar: 40;
+  --z-minimap: 30;
+  --z-modal: 100;
+  --z-toast: 200;
+}

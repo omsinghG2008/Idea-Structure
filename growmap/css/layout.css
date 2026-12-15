@@ -1,0 +1,199 @@
+/*
+  LAYOUT
+  ------
+  The app shell: top bar, workspace region, toolbar, filter bar,
+  and the graph viewport. Visual details of the things that live
+  inside (boxes, buttons, modals) are in components.css.
+*/
+
+#topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+  background: var(--paper-card);
+  border-bottom: var(--border-w-lg) solid var(--ink);
+  z-index: var(--z-topbar);
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  flex: 0 0 auto;
+  padding-right: var(--space-3);
+  border-right: var(--border-w) solid var(--ink);
+}
+.brand-mark { color: var(--red); }
+
+#project-tabs {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow-x: auto;
+  overflow-y: visible;
+  height: 100%;
+  padding-top: var(--space-2);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+/* ---- empty state ---- */
+#empty-state {
+  position: fixed;
+  inset: var(--topbar-h) 0 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.empty-mark {
+  font-size: 3rem;
+  color: var(--paper-dim);
+  margin-bottom: var(--space-2);
+}
+#empty-state h1 {
+  font-size: var(--fs-lg);
+  color: var(--ink);
+}
+
+/* ---- workspace shell ---- */
+#workspace {
+  position: fixed;
+  top: var(--topbar-h);
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#workspace-toolbar {
+  height: var(--toolbar-h);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-3);
+  background: var(--paper-card);
+  border-bottom: var(--border-w) solid var(--ink);
+  overflow-x: auto;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 0 0 auto;
+  padding-right: var(--space-3);
+  border-right: 1px solid var(--paper-dim);
+}
+.tool-group:last-child { border-right: none; }
+
+#box-search-input { width: 200px; }
+
+#filter-bar {
+  height: var(--filterbar-h);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  background: var(--paper);
+  border-bottom: 1px solid var(--grid-line);
+  font-size: var(--fs-xs);
+  overflow-x: auto;
+}
+.filter-label {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  flex: 0 0 auto;
+}
+#tag-filter-list, #status-filter-list {
+  display: flex;
+  gap: var(--space-1);
+  flex: 0 0 auto;
+}
+
+/* ---- view panes ---- */
+.view-pane {
+  flex: 1 1 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---- graph viewport ---- */
+#workspace-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-color: var(--paper);
+}
+#workspace-viewport.is-panning { cursor: grabbing; }
+
+#workspace-canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 6000px;
+  height: 4000px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+#connections-layer {
+  position: absolute;
+  top: 0; left: 0;
+  width: 6000px;
+  height: 4000px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#boxes-layer {
+  position: absolute;
+  top: 0; left: 0;
+  width: 6000px;
+  height: 4000px;
+  pointer-events: none; /* let clicks on empty canvas fall through to connection lines / the pan handler */
+}
+#boxes-layer .box {
+  pointer-events: auto; /* boxes themselves stay fully interactive */
+}
+
+#selection-rect {
+  position: absolute;
+  border: 1px dashed var(--blue);
+  background: rgba(43, 74, 94, 0.08);
+  pointer-events: none;
+}
+
+#minimap {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: var(--z-minimap);
+  background: var(--paper-card);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-off) var(--shadow-off) 0 rgba(28,26,21,0.25);
+  cursor: pointer;
+}

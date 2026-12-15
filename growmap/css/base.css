@@ -1,0 +1,82 @@
+/*
+  BASE
+  ----
+  Reset + generic element defaults. No layout, no components here —
+  if you're looking for how the topbar or a box looks, check
+  layout.css / components.css instead.
+*/
+
+* { box-sizing: border-box; }
+* { -webkit-tap-highlight-color: transparent; } /* no ugly grey flash on tap, mobile Chrome/Safari */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none; /* stop the whole page rubber-banding/bouncing on mobile when a gesture reaches an edge */
+}
+
+body {
+  overflow: hidden; /* the app manages its own scroll regions */
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin: 0 0 var(--space-2) 0;
+  color: var(--ink);
+}
+
+p { margin: 0 0 var(--space-3) 0; }
+
+button {
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+
+input, textarea, select {
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  color: var(--ink);
+}
+
+textarea { resize: vertical; }
+
+ul { list-style: none; margin: 0; padding: 0; }
+
+a { color: var(--blue); }
+
+::selection {
+  background: var(--gold);
+  color: var(--paper-card);
+}
+
+/* subtle focus ring everywhere, never removed for accessibility */
+:focus-visible {
+  outline: var(--border-w) solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.hint {
+  font-size: var(--fs-xs);
+  color: var(--ink-faint);
+  font-weight: 400;
+  text-transform: none;
+}
+
+[hidden] { display: none !important; }

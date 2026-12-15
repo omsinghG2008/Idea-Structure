@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>GrowMap — Visual Knowledge System</title>
+
+<!-- Fonts: one display serif, one UI grotesque, one mono for data/labels -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Stylesheets, loaded in cascade order on purpose -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/views.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<header id="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">&#9635;</span>
+    <span class="brand-name">GrowMap</span>
+  </div>
+
+  <nav id="project-tabs" aria-label="Projects"></nav>
+
+  <button id="btn-new-project" class="stamp-btn" title="New project">+ <span class="btn-label">New Project</span></button>
+
+  <div class="topbar-right">
+    <button id="btn-global-search" class="stamp-btn" title="Search everything (Ctrl+K)">Search</button>
+    <button id="btn-export" class="stamp-btn" title="Backup / export data">Export</button>
+    <button id="btn-import" class="stamp-btn" title="Import a backup file">Import</button>
+    <input type="file" id="file-import-input" accept="application/json" hidden>
+  </div>
+</header>
+
+<!-- ============ EMPTY STATE (no project open) ============ -->
+<section id="empty-state">
+  <p class="empty-mark">&#9635;</p>
+  <h1>Nothing open yet.</h1>
+  <p>Pull a project down from the shelf above, or start a new one.</p>
+</section>
+
+<!-- ============ WORKSPACE (one project open) ============ -->
+<main id="workspace" hidden>
+
+  <div id="workspace-toolbar">
+    <div class="tool-group">
+      <button id="btn-add-box" class="stamp-btn" title="Add a new box">+ Box</button>
+      <button id="btn-connect" class="stamp-btn" disabled title="Connect the selected boxes">Merge / Connect</button>
+      <button id="btn-delete-selected" class="stamp-btn" disabled title="Delete selected boxes">Delete</button>
+      <button id="btn-select-mode" class="stamp-btn" title="Multi-select mode — tap boxes to add them to the selection (handy on touch, where there's no ctrl/shift key)">Select: Off</button>
+    </div>
+
+    <div class="tool-group">
+      <button id="btn-undo" class="stamp-btn" title="Undo (Ctrl+Z)">&#8630; Undo</button>
+      <button id="btn-redo" class="stamp-btn" title="Redo (Ctrl+Y)">&#8631; Redo</button>
+    </div>
+
+    <div class="tool-group" id="view-switch">
+      <button class="view-btn is-active" data-view="graph">Graph</button>
+      <button class="view-btn" data-view="board">Board</button>
+      <button class="view-btn" data-view="tree">Tree</button>
+      <button class="view-btn" data-view="timeline">Timeline</button>
+      <button class="view-btn" data-view="slide">Slide</button>
+    </div>
+
+    <div class="tool-group">
+      <input type="text" id="box-search-input" placeholder="Search this project&hellip;" class="text-input">
+    </div>
+
+    <div class="tool-group" id="zoom-controls">
+      <button id="btn-zoom-out" class="stamp-btn small" title="Zoom out">&minus;</button>
+      <button id="btn-zoom-reset" class="stamp-btn small" title="Reset view">100%</button>
+      <button id="btn-zoom-in" class="stamp-btn small" title="Zoom in">+</button>
+      <button id="btn-fit-view" class="stamp-btn small" title="Fit all boxes in view">Fit</button>
+    </div>
+  </div>
+
+  <div id="filter-bar">
+    <span class="filter-label">Tags:</span>
+    <div id="tag-filter-list"></div>
+    <span class="filter-label">Status:</span>
+    <div id="status-filter-list"></div>
+    <span class="filter-label">Grade:</span>
+    <div id="grade-filter-list"></div>
+    <button id="btn-clear-filters" class="link-btn">clear filters</button>
+  </div>
+
+  <!-- Each view module renders into its own container; only one is visible at a time -->
+  <div id="view-graph" class="view-pane">
+    <div id="workspace-viewport">
+      <div id="workspace-canvas">
+        <svg id="connections-layer"></svg>
+        <div id="boxes-layer"></div>
+        <div id="selection-rect" hidden></div>
+      </div>
+    </div>
+    <canvas id="minimap" width="190" height="130" title="Minimap — click to jump"></canvas>
+  </div>
+
+  <div id="view-board" class="view-pane" hidden></div>
+  <div id="view-tree" class="view-pane" hidden></div>
+  <div id="view-timeline" class="view-pane" hidden></div>
+  <div id="view-slide" class="view-pane" hidden></div>
+
+</main>
+
+<!-- ============ BOX EDITOR MODAL ============ -->
+<div id="box-modal" class="modal-overlay" hidden>
+  <div class="modal-card" id="box-modal-card">
+    <header class="modal-head">
+      <input type="text" id="box-title-input" class="modal-title-input" placeholder="Untitled box">
+      <button class="modal-close" data-close-modal>&times;</button>
+    </header>
+
+    <div class="modal-body">
+      <div class="field-row">
+        <label class="field-label">Type
+          <select id="box-type-select">
+            <option value="note">Note</option>
+            <option value="task">Task / Checklist</option>
+            <option value="resource">Link / Resource</option>
+            <option value="media">Image</option>
+            <option value="file">File</option>
+            <option value="generic">Generic</option>
+          </select>
+        </label>
+        <label class="field-label">Status
+          <select id="box-status-select">
+            <option value="idea">Idea</option>
+            <option value="active">Active</option>
+            <option value="done">Done</option>
+            <option value="archived">Archived</option>
+          </select>
+        </label>
+        <label class="field-label">Grade <span class="hint">how important is this?</span>
+          <select id="box-grade-select">
+            <option value="">Ungraded</option>
+            <option value="C">C</option>
+            <option value="B">B</option>
+            <option value="A">A</option>
+            <option value="Special">Special</option>
+          </select>
+        </label>
+        <label class="field-label field-checkbox">
+          <input type="checkbox" id="box-starred-input"> Starred
+        </label>
+      </div>
+
+      <button id="btn-toggle-optional" class="link-btn" type="button">+ Add more details (optional)</button>
+
+      <div id="box-optional-fields" hidden>
+        <label class="field-label block">Tags <span class="hint">comma separated</span>
+          <input type="text" id="box-tags-input" class="text-input" placeholder="e.g. strategy, forex, important">
+        </label>
+
+        <label class="field-label block">Notes
+          <textarea id="box-text-input" rows="5" placeholder="Write anything about this box&hellip;"></textarea>
+        </label>
+
+        <div class="field-block" id="checklist-block">
+          <div class="field-block-head">
+            <span class="field-label">Checklist</span>
+            <button class="link-btn" id="btn-add-checklist-item">+ item</button>
+          </div>
+          <ul id="checklist-items"></ul>
+        </div>
+
+        <div class="field-block" id="links-block">
+          <div class="field-block-head">
+            <span class="field-label">Links</span>
+            <button class="link-btn" id="btn-add-link">+ link</button>
+          </div>
+          <ul id="link-items"></ul>
+        </div>
+
+        <div class="field-block" id="images-block">
+          <div class="field-block-head">
+            <span class="field-label">Images</span>
+            <label class="link-btn file-btn">+ image<input type="file" id="image-file-input" accept="image/*" multiple hidden></label>
+          </div>
+          <div id="image-items" class="thumb-grid"></div>
+        </div>
+
+        <div class="field-block" id="files-block">
+          <div class="field-block-head">
+            <span class="field-label">Files</span>
+            <label class="link-btn file-btn">+ file<input type="file" id="attachment-file-input" multiple hidden></label>
+          </div>
+          <ul id="file-items"></ul>
+        </div>
+
+        <div class="field-block" id="related-block">
+          <span class="field-label">Related boxes</span>
+          <ul id="related-items"></ul>
+        </div>
+      </div>
+    </div>
+
+    <footer class="modal-foot">
+      <button id="btn-delete-box" class="stamp-btn danger">Delete box</button>
+      <div class="modal-foot-right">
+        <span class="autosave-note">Saved automatically</span>
+        <button id="btn-close-box-modal" class="stamp-btn">Close</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ NEW PROJECT MODAL ============ -->
+<div id="project-modal" class="modal-overlay" hidden>
+  <div class="modal-card modal-card-small">
+    <header class="modal-head">
+      <h2>New project</h2>
+      <button class="modal-close" data-close-modal>&times;</button>
+    </header>
+    <div class="modal-body">
+      <label class="field-label block">Name
+        <input type="text" id="new-project-name" class="text-input" placeholder="e.g. Trading, Programming, Business">
+      </label>
+      <label class="field-label block">Accent colour
+        <div id="project-color-swatches"></div>
+      </label>
+    </div>
+    <footer class="modal-foot">
+      <div></div>
+      <div class="modal-foot-right">
+        <button id="btn-create-project" class="stamp-btn primary">Create project</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ GLOBAL SEARCH OVERLAY ============ -->
+<div id="search-modal" class="modal-overlay" hidden>
+  <div class="modal-card modal-card-small">
+    <header class="modal-head">
+      <h2>Search everything</h2>
+      <button class="modal-close" data-close-modal>&times;</button>
+    </header>
+    <div class="modal-body">
+      <input type="text" id="global-search-input" class="text-input" placeholder="Type to search boxes across every project&hellip;">
+      <ul id="global-search-results"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============ IMPORT CONFIRM MODAL ============ -->
+<div id="import-modal" class="modal-overlay" hidden>
+  <div class="modal-card modal-card-small">
+    <header class="modal-head">
+      <h2>Import backup</h2>
+      <button class="modal-close" data-close-modal>&times;</button>
+    </header>
+    <div class="modal-body">
+      <p>This file contains <strong id="import-summary"></strong>. Importing will <strong>replace everything</strong> currently stored in this browser.</p>
+      <p class="hint">Consider exporting your current data first if you want to keep it.</p>
+    </div>
+    <footer class="modal-foot">
+      <button id="btn-export-before-import" class="stamp-btn">Export current data first</button>
+      <div class="modal-foot-right">
+        <button id="btn-cancel-import" class="stamp-btn">Cancel</button>
+        <button id="btn-confirm-import" class="stamp-btn danger">Replace &amp; import</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<!-- App scripts, loaded as ES modules -- main.js wires everything together -->
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
